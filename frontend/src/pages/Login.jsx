@@ -8,17 +8,21 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
   const { signIn } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setLoading(true);
     try {
       await signIn(email, password);
       navigate('/');
     } catch (err) {
       setError(err.message || 'Login failed');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -58,7 +62,7 @@ export default function Login() {
                 Forgot Password?
               </Link>
             </div>
-            <ProgressButton type="submit" className="btn btn--gold btn--full btn--lg" loading={false}>Sign In</ProgressButton>
+            <ProgressButton type="submit" className="btn btn--gold btn--full btn--lg" loading={loading} loadingText="Signing in...">Sign In</ProgressButton>
           </form>
           <p className="text-center mt-40" style={{ color: 'var(--text-dim)', fontSize: '0.9rem', marginTop: 24 }}>
             Don't have an account? <Link to="/signup" style={{ color: 'var(--accent)' }}>Create one</Link>

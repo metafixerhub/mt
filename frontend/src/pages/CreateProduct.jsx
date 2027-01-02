@@ -33,8 +33,8 @@ export default function CreateProduct() {
   const platformAmount = (form.price * form.platformChargePercent) / 100;
   const totalPayable = form.price + gstAmount + platformAmount;
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (e, overrides = {}) => {
+    if (e && e.preventDefault) e.preventDefault();
     if (!type) { showToast('Select product type', 'danger'); return; }
     if (!form.name || !form.price) { showToast('Name and price required', 'danger'); return; }
     setSaving(true);
@@ -54,8 +54,8 @@ export default function CreateProduct() {
         keywords: form.keywords,
         sampleFile: form.sampleFile,
         downloadFile: form.downloadFile,
-        published: form.published,
-        qaStatus: form.qaStatus,
+        published: overrides.published !== undefined ? overrides.published : form.published,
+        qaStatus: overrides.qaStatus !== undefined ? overrides.qaStatus : form.qaStatus,
         gstPercent: parseFloat(form.gstPercent || 0),
         platformChargePercent: parseFloat(form.platformChargePercent || 0),
       };
@@ -128,7 +128,7 @@ export default function CreateProduct() {
 
             <div style={{ display: 'flex', gap: 12 }}>
               <ProgressButton type="submit" className="btn btn--gold btn--lg btn--full" loading={saving} loadingText="Saving...">Save Product</ProgressButton>
-              <ProgressButton type="button" className="btn btn--outline btn--lg btn--full" loading={saving} loadingText="Submitting..." onClick={() => { set('qaStatus', 'submitted'); set('published', false); handleSubmit({ preventDefault: () => {} }); }}>Submit for Testing</ProgressButton>
+              <ProgressButton type="button" className="btn btn--outline btn--lg btn--full" loading={saving} loadingText="Submitting..." onClick={() => { set('qaStatus', 'submitted'); set('published', false); handleSubmit(null, { qaStatus: 'submitted', published: false }); }}>Submit for Testing</ProgressButton>
             </div>
           </form>
         )}

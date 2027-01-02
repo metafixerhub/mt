@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { API, showToast } from '../lib/api.js';
 import ProgressButton from '../components/ProgressButton.jsx';
@@ -15,6 +15,13 @@ export default function ForgotPassword() {
   const [loading, setLoading] = useState(false);
   const [countdown, setCountdown] = useState(0);
   const navigate = useNavigate();
+
+  // Countdown timer for resend OTP
+  useEffect(() => {
+    if (countdown <= 0) return;
+    const t = setTimeout(() => setCountdown(c => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [countdown]);
 
   // Clear verification state when stepping back to step 1
   useEffect(() => {
@@ -106,15 +113,6 @@ export default function ForgotPassword() {
       setLoading(false);
     }
   };
-
-  // Clear verification state when stepping back to step 1
-  useEffect(() => {
-    if (step === 1) {
-      setVerificationToken('');
-      setOtp('');
-      setCountdown(0);
-    }
-  }, [step]);
 
   return (
     <div className="section" style={{ minHeight: '80vh', display: 'flex', alignItems: 'center' }}>

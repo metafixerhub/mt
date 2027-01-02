@@ -93,7 +93,7 @@ connectMongo();
 //   2. Gmail SMTP -> set GMAIL_USER + GMAIL_APP_PASSWORD (works locally)
 // If neither is set, OTPs are only logged to the console (dev mode).
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const RESEND_FROM = process.env.RESEND_FROM || 'MY-Thought <onboarding@resend.dev>';
+const RESEND_FROM = process.env.RESEND_FROM || 'MY-Thought <noreply@my-thought.store>';
 
 function createMailer() {
   if (!nodemailer) return null;

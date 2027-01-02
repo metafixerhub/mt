@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { API, showToast } from '../lib/api';
+import ProgressButton from '../components/ProgressButton.jsx';
 
 export default function AdminLogin() {
   const [username, setUsername] = useState('');

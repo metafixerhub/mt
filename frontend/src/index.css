@@ -1445,3 +1445,80 @@ button.progress-btn.btn--outline {
   -webkit-animation-delay: 0.9s;
           animation-delay: 0.9s;
 }
+
+/* ─── Coin Success Animation ─── */
+.coin-wrap {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.coin {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FACC15 0%, #FDE047 40%, #F59E0B 100%);
+  box-shadow: 0 0 0 4px rgba(250,204,21,0.25), 0 8px 24px rgba(250,204,21,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: coinDrop 0.7s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+.coin-face {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(255,255,255,0.35);
+}
+.coin-tick {
+  font-size: 40px;
+  font-weight: 900;
+  color: #111827;
+  line-height: 1;
+  animation: tickPop 0.4s 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+  transform: scale(0);
+}
+.coin-shadow {
+  position: absolute;
+  bottom: -14px;
+  width: 70px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.35);
+  filter: blur(4px);
+  animation: shadowPulse 0.7s ease both;
+}
+@keyframes coinDrop {
+  0%   { transform: translateY(-120px) rotateY(0deg) scale(0.4); opacity: 0; }
+  60%  { transform: translateY(6px) rotateY(180deg) scale(1.05); opacity: 1; }
+  100% { transform: translateY(0) rotateY(360deg) scale(1); opacity: 1; }
+}
+@keyframes tickPop {
+  0%   { transform: scale(0) rotate(-45deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes shadowPulse {
+  0%   { transform: scaleX(0.3); opacity: 0; }
+  100% { transform: scaleX(1); opacity: 1; }
+}
+.coin-spin {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FACC15 0%, #F59E0B 100%);
+  display: inline-block;
+  animation: coinSpin 0.9s linear infinite;
+  box-shadow: 0 4px 12px rgba(250,204,21,0.4);
+  margin: 0 auto 12px;
+}
+@keyframes coinSpin {
+  0%   { transform: rotateY(0deg); }
+  100% { transform: rotateY(360deg); }
+}
+
