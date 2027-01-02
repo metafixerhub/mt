@@ -18,6 +18,26 @@ export default function Payment() {
   const [qrData, setQrData] = useState(null);
   const [error, setError] = useState('');
   const [errorId, setErrorId] = useState('');
+  const verifyNow = async () => {
+    if (!orderId) return;
+    setVerifying(true);
+    setError('');
+    setErrorId('');
+    try {
+      const d = await API.getOrder(orderId);
+      if (d && d.order && (d.order.status === 'completed' || d.order.status === 'paid')) {
+        setSuccess(true);
+      } else {
+        setError('Payment not yet confirmed by FamGateway. Complete payment and try again.');
+        setErrorId('ERR-NOT-PAID');
+      }
+    } catch (err) {
+      setError('Verification failed: ' + (err.message || 'Unknown error'));
+      setErrorId('ERR-VERIFY');
+    } finally {
+      setVerifying(false);
+    }
+  };
 
   useEffect(() => {
     if (!user) { navigate('/login'); return; }
@@ -70,17 +90,35 @@ export default function Payment() {
         if (d && d.order && (d.order.status === 'completed' || d.order.status === 'paid')) {
           setSuccess(true);
           clearInterval(check);
-          setTimeout(() => {
-            navigate('/ordersuccess?orderId=' + encodeURIComponent(orderId));
-          }, 3500);
         }
       } catch (_) {}
     }, 4000);
     return () => clearInterval(check);
-  }, [orderId, success, navigate]);
+  }, [orderId, success]);
+
+  // Auto-redirect to download page after success animation
+  useEffect(() => {
+    if (!success || !orderId) return;
+    const t = setTimeout(() => {
+      navigate('/ordersuccess?orderId=' + encodeURIComponent(orderId));
+    }, 3500);
+    return () => clearTimeout(t);
+  }, [success, orderId, navigate]);
 
   if (loading) return <section className="section"><div className="container"><p>Loading payment details...</p></div></section>;
-  if (success) return <section className="section"><div className="container"><CoinSuccess label="Rosa Pay" /></div></section>;
+  if (success) return (
+    <section className="section">
+      <div className="container">
+        <CoinSuccess label="Rosa Pay" />
+        <div style={{ textAlign: 'center', marginTop: 24 }}>
+          <p style={{ color: 'var(--text-dim)', marginBottom: 16 }}>Redirecting to your downloads...</p>
+          <button className="btn btn--gold btn--lg" onClick={() => navigate('/ordersuccess?orderId=' + encodeURIComponent(orderId))}>
+            Go to Downloads Now
+          </button>
+        </div>
+      </div>
+    </section>
+  );
   if (!order) return <section className="section"><div className="container"><h2>Order not found</h2><Link to="/explore" className="btn btn--gold">Continue Shopping</Link></div></section>;
 
   return (
@@ -125,8 +163,13 @@ export default function Payment() {
           <button className="btn btn--gold btn--full btn--lg" onClick={handlePay} disabled={processing}>
             {processing ? 'Opening FamGateway...' : 'Pay ₹' + Number(order.totalAmount || 0).toFixed(2)}
           </button>
+          {qrData && (
+            <button className="btn btn--outline btn--full btn--lg" style={{ marginTop: 12 }} onClick={verifyNow} disabled={verifying}>
+              {verifying ? 'Verifying...' : '✓ I have paid — Verify Now'}
+            </button>
+          )}
           <p style={{ color: 'var(--text-dim)', fontSize: '0.8rem', marginTop: 16 }}>
-            You will be redirected to FamGateway to scan &amp; pay. Do not close this window.
+            After paying in FamGateway, click "Verify Now" or wait for auto-detection.
           </p>
         </div>
       </div>
