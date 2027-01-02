@@ -685,14 +685,44 @@ app.post('/api/auth/login', async (req, res) => {
 
 app.post('/api/auth/google', async (req, res) => {
   try {
-    const { email, name, googleId, avatar } = req.body;
-    if (!email) return res.status(400).json({ success: false, error: 'Google email required' });
-    let user = await db.collection('users').findOne({ email });
+    const { email, name, googleId, avatar, credential } = req.body;
+
+    // If a Google ID token (credential) is provided, verify it via Google's tokeninfo
+    // endpoint so we don't trust unverified client data.
+    let verifiedEmail = email;
+    let verifiedName = name;
+    let verifiedGoogleId = googleId;
+    let verifiedAvatar = avatar;
+
+    if (credential) {
+      try {
+        const tokenRes = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential));
+        const tokenData = await tokenRes.json();
+        if (!tokenRes.ok || !tokenData.email) {
+          return res.status(401).json({ success: false, error: 'Invalid Google credential' });
+        }
+        verifiedEmail = tokenData.email;
+        verifiedName = tokenData.name || name || '';
+        verifiedGoogleId = tokenData.sub || googleId;
+        verifiedAvatar = tokenData.picture || avatar || '';
+      } catch (err) {
+        console.error('Google token verification failed:', err.message);
+        return res.status(401).json({ success: false, error: 'Google credential verification failed' });
+      }
+    }
+
+    if (!verifiedEmail) return res.status(400).json({ success: false, error: 'Google email required' });
+
+    let user = await db.collection('users').findOne({ email: verifiedEmail });
     if (!user) {
       const salt = crypto.randomBytes(16).toString('hex');
-      const userDoc = { name: name || '', email, passwordHash: null, salt, provider: 'google', googleId, avatar: avatar || '', cart: [], purchases: [], createdAt: new Date(), updatedAt: new Date() };
+      const userDoc = { name: verifiedName || '', email: verifiedEmail, passwordHash: null, salt, provider: 'google', googleId: verifiedGoogleId, avatar: verifiedAvatar || '', cart: [], purchases: [], createdAt: new Date(), updatedAt: new Date() };
       const result = await db.collection('users').insertOne(userDoc);
       user = { ...userDoc, _id: result.insertedId };
+    } else {
+      // Update avatar/name if changed
+      await db.collection('users').updateOne({ email: verifiedEmail }, { $set: { name: verifiedName || user.name, avatar: verifiedAvatar || user.avatar, updatedAt: new Date() } });
+      user = await db.collection('users').findOne({ email: verifiedEmail });
     }
     const token = crypto.createHash('sha256').update(user.email + ':' + Date.now()).digest('hex');
     res.json({ success: true, token, user: { id: user._id.toString(), name: user.name, email: user.email, provider: user.provider, avatar: user.avatar } });
