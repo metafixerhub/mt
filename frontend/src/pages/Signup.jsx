@@ -115,6 +115,9 @@ export default function Signup() {
           <button className="btn btn--outline btn--full btn--lg" onClick={() => signInWithGoogle()} disabled={loading}>
             🔐 Sign up with Google
           </button>
+          <p style={{ textAlign: 'center', fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: 8 }}>
+            Note: Google sign-in requires a configured Google Client ID. Set VITE_GOOGLE_CLIENT_ID in your Vercel environment.
+          </p>
           <p className="text-center mt-40" style={{ color: 'var(--grey-soft)', fontSize: '0.9rem', marginTop: 24 }}>
             Already have an account? <Link to="/login" style={{ color: 'var(--gold)' }}>Sign In</Link>
           </p>

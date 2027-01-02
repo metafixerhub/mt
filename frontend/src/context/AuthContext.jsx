@@ -3,7 +3,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 const AuthContext = createContext(null);
 
 const API_BASE = (window.MT_API_BASE || (location.hostname === 'localhost' || location.hostname === '127.0.0.1' ? 'http://localhost:3000' : 'https://mt-servid.onrender.com')).replace(/\/$/, '');
-const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -65,6 +65,10 @@ export function AuthProvider({ children }) {
   }
 
   function signInWithGoogle() {
+    if (!GOOGLE_CLIENT_ID) {
+      alert('Google sign-in is not configured. Please set VITE_GOOGLE_CLIENT_ID in your environment.');
+      return;
+    }
     // Trigger Google One Tap / popup via GSI if loaded
     if (window.google && window.google.accounts && window.google.accounts.id) {
       window.google.accounts.id.prompt();
@@ -123,7 +127,7 @@ export function AuthProvider({ children }) {
 
   // Initialize Google Identity Services once
   useEffect(() => {
-    if (GOOGLE_CLIENT_ID.startsWith('YOUR_')) return; // not configured
+    if (!GOOGLE_CLIENT_ID) return; // not configured
     const init = () => {
       if (!window.google || !window.google.accounts) return;
       window.google.accounts.id.initialize({
